@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>APK Store</title>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Roboto', sans-serif;
+      background: #fff;
+      color: #202124;
+    }
+    .top-bar {
+      background: #fff;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #e8eaed;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .logo-section {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .logo-text {
+      font-family: 'Google Sans', sans-serif;
+      font-size: 20px;
+      font-weight: 500;
+      color: #5f6368;
+    }
+    .icon-btn {
+      color: #5f6368;
+      padding: 8px;
+      cursor: pointer;
+      border-radius: 50%;
+      border: none;
+      background: none;
+      display: flex;
+      align-items: center;
+    }
+    .icon-btn:active {
+      background: #f1f3f4;
+    }
+    .tabs {
+      display: flex;
+      background: #fff;
+      border-bottom: 1px solid #e8eaed;
+      padding: 0 16px;
+      overflow-x: auto;
+      position: sticky;
+      top: 57px;
+      z-index: 99;
+    }
+    .tab {
+      padding: 14px 16px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #5f6368;
+      border-bottom: 3px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+      background: none;
+      border-top: none;
+      border-left: none;
+      border-right: none;
+    }
+    .tab.active {
+      color: #1a73e8;
+      border-bottom-color: #1a73e8;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .tab-content {
+      display: none;
+    }
+    .tab-content.active {
+      display: block;
+    }
+    .section {
+      margin-bottom: 32px;
+    }
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-size: 18px;
+      font-weight: 500;
+    }
+    .see-more {
+      font-size: 14px;
+      color: #1a73e8;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: none;
+      border: none;
+      padding: 6px 8px;
+      border-radius: 4px;
+    }
+    .see-more:active {
+      background: #e8f0fe;
+    }
+    .app-row {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+    .app-card-small {
+      min-width: 110px;
+      cursor: pointer;
+      text-align: center;
+      padding: 8px;
+      border-radius: 8px;
+    }
+    .app-card-small:active {
+      background: #f1f3f4;
+    }
+    .app-card-logo {
+      width: 72px;
+      height: 72px;
+      border-radius: 16px;
+      object-fit: cover;
+      border: 1px solid #e8eaed;
+      margin: 0 auto 8px;
+    }
+    .app-card-name {
+      font-size: 13px;
+      color: #202124;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      line-height: 1.3;
+      height: 34px;
+    }
+    .featured-banner {
+      background: linear-gradient(135deg, #1a73e8, #174ea6);
+      border-radius: 12px;
+      padding: 20px;
+      color: #fff;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      cursor: pointer;
+    }
+    .featured-banner:active {
+      opacity: 0.9;
+    }
+    .featured-logo {
+      width: 64px;
+      height: 64px;
+      border-radius: 12px;
+      background: #fff;
+      padding: 8px;
+      object-fit: cover;
+    }
+
+    /* Drawer Menu */
+    .drawer-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 200;
+    }
+    .drawer-overlay.active {
+      display: block;
+    }
+    .drawer {
+      position: fixed;
+      top: 0;
+      left: -300px;
+      width: 300px;
+      height: 100%;
+      background: #fff;
+      z-index: 201;
+      transition: left 0.3s;
+      overflow-y: auto;
+    }
+    .drawer.active {
+      left: 0;
+    }
+    .drawer-header {
+      padding: 20px 16px;
+      background: #f8f9fa;
+      border-bottom: 1px solid #e8eaed;
+    }
+    .account-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #1a73e8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 500;
+    }
+    .account-text {
+      flex: 1;
+    }
+    .account-name {
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .account-email {
+      font-size: 12px;
+      color: #5f6368;
+    }
+    .auth-buttons {
+      display: flex;
+      gap: 8px;
+    }
+    .auth-btn {
+      flex: 1;
+      padding: 8px;
+      border: 1px solid #dadce0;
+      border-radius: 4px;
+      background: #fff;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      color: #1a73e8;
+    }
+    .auth-btn.primary {
+      background: #1a73e8;
+      color: #fff;
+      border: none;
+    }
+    .drawer-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 16px;
+      cursor: pointer;
+      font-size: 14px;
+      color: #202124;
+    }
+    .drawer-item:active {
+      background: #f1f3f4;
+    }
+    .drawer-item .material-icons {
+      color: #5f6368;
+    }
+    .drawer-divider {
+      height: 1px;
+      background: #e8eaed;
+      margin: 8px 0;
+    }
+    .badge {
+      background: #ea4335;
+      color: #fff;
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 10px;
+      margin-left: auto;
+    }
+
+    /* Detail Page */
+    .detail-page {
+      display: none;
+      background: #fff;
+      min-height: 100vh;
+    }
+    .detail-page.active {
+      display: block;
+    }
+    .detail-header {
+      background: #fff;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid #e8eaed;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .detail-container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .app-header {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .app-logo {
+      width: 72px;
+      height: 72px;
+      border-radius: 16px;
+      object-fit: cover;
+      border: 1px solid #e8eaed;
+    }
+    .app-title {
+      font-size: 22px;
+      font-weight: 400;
+      margin-bottom: 2px;
+    }
+    .app-dev {
+      font-size: 14px;
+      color: #01875f;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+    .app-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .fav-btn {
+      padding: 8px;
+      border: 1px solid #dadce0;
+      border-radius: 50%;
+      background: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+    }
+    .fav-btn.active .material-icons {
+      color: #ea4335;
+    }
+    .download-btn {
+      background: #01875f;
+      color: #fff;
+      border: none;
+      padding: 10px 24px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 500;
+      width: 100%;
+      margin: 20px 0;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .divider {
+      height: 1px;
+      background: #e8eaed;
+      margin: 20px 0;
+    }
+    .screenshots {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 20px;
+    }
+    .screenshots img {
+      height: 240px;
+      border-radius: 8px;
+      border: 1px solid #e8eaed;
+      flex-shrink: 0;
+    }
+    .description {
+      font-size: 14px;
+      color: #3c4043;
+      line-height: 1.6;
+    }
+    .hidden {
+      display: none;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #5f6368;
+    }
+    .empty-state .material-icons {
+      font-size: 64px;
+      color: #dadce0;
+      margin-bottom: 16px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Drawer Menu -->
+  <div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+  <div class="drawer" id="drawer">
+    <div class="drawer-header">
+      <div class="account-info" id="accountInfo">
+        <div class="avatar">G</div>
+        <div class="account-text">
+          <div class="account-name">Guest</div>
+          <div class="account-email">Not signed in</div>
+        </div>
+      </div>
+      <div class="auth-buttons" id="authButtons">
+        <button class="auth-btn" onclick="signIn()">Sign in</button>
+        <button class="auth-btn primary" onclick="signUp()">Sign up</button>
+      </div>
+    </div>
+    <div class="drawer-item" onclick="showFavorites(); closeDrawer()">
+      <span class="material-icons">favorite</span>
+      <span>Favorites</span>
+      <span class="badge" id="favCount" style="display:none;">0</span>
+    </div>
+    <div class="drawer-item" onclick="showToast('My apps')">
+      <span class="material-icons">apps</span>
+      <span>My apps</span>
+    </div>
+    <div class="drawer-divider"></div>
+    <div class="drawer-item" onclick="showToast('Settings')">
+      <span class="material-icons">settings</span>
+      <span>Settings</span>
+    </div>
+    <div class="drawer-item" onclick="showToast('Help & feedback')">
+      <span class="material-icons">help</span>
+      <span>Help & feedback</span>
+    </div>
+  </div>
+
+  <!-- HOME PAGE -->
+  <div id="homePage">
+    <div class="top-bar">
+      <div class="logo-section">
+        <button class="icon-btn" onclick="openDrawer()">
+          <span class="material-icons">menu</span>
+        </button>
+        <div class="logo-text">APK Store</div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" onclick="showToast('Search')">
+          <span class="material-icons">search</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('foryou', this)">For you</button>
+      <button class="tab" onclick="switchTab('topcharts', this)">Top charts</button>
+      <button class="tab" onclick="switchTab('games', this)">Games</button>
+    </div>
+
+    <div class="container">
+      <div id="foryou" class="tab-content active">
+        <div class="featured-banner" onclick="showDetail()">
+          <img src="image_022444.jpeg" alt="Featured" class="featured-logo">
+          <div class="featured-info">
+            <h3>Cursed Checkers</h3>
+            <p>Dark strategy board game. Play vs AI or friends.</p>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-header">
+            <div class="section-title">Recommended for you</div>
+            <button class="see-more" onclick="showToast('See more')">
+              See more <span class="material-icons" style="font-size:16px;">arrow_forward</span>
+            </button>
+          </div>
+          <div class="app-row" id="appList">
+            <div class="app-card-small" onclick="showDetail()" data-app="cursedcheckers">
+              <img src="image_022444.jpeg" alt="Cursed Checkers" class="app-card-logo">
+              <div class="app-card-name">Cursed Checkers</div>
+              <div class="app-card-size">6.2 MB</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="topcharts" class="tab-content">
+        <div class="section">
+          <div class="section-title">Top free games</div>
+          <div class="app-row">
+            <div class="app-card-small" onclick="showDetail()">
+              <img src="image_022444.jpeg" alt="Cursed Checkers" class="app-card-logo">
+              <div class="app-card-name">Cursed Checkers</div>
+              <div class="app-card-size">6.2 MB</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="games" class="tab-content">
+        <div class="section">
+          <div class="section-title">Games</div>
+          <div class="app-row">
+            <div class="app-card-small" onclick="showDetail()">
+              <img src="image_022444.jpeg" alt="Cursed Checkers" class="app-card-logo">
+              <div class="app-card-name">Cursed Checkers</div>
+              <div class="app-card-size">6.2 MB</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Favorites Tab -->
+      <div id="favorites" class="tab-content">
+        <div class="section">
+          <div class="section-title">Your favorites</div>
+          <div class="app-row" id="favList"></div>
+          <div class="empty-state" id="emptyFavs">
+            <span class="material-icons">favorite_border</span>
+            <p>No favorites yet</p>
+            <p style="font-size: 12px; margin-top: 8px;">Tap the heart icon on any app to add it here</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DETAIL PAGE -->
+  <div id="detailPage" class="detail-page">
+    <div class="detail-header">
+      <button class="icon-btn" onclick="showHome()">
+        <span class="material-icons">arrow_back</span>
+      </button>
+      <div class="header-title">Cursed Checkers</div>
+    </div>
+
+    <div class="detail-container">
+      <div class="app-header">
+        <img src="image_022444.jpeg" alt="Cursed Checkers" class="app-logo">
+        <div style="flex:1">
+          <h1 class="app-title">Cursed Checkers</h1>
+          <div class="app-dev">Awesome A.K.A LACA</div>
+          <div class="app-stats">
+            <div class="stat-item">
+              <span class="material-icons" style="font-size:14px;">sd_storage</span>
+              6.2 MB
+            </div>
+            <div class="stat-item">
+              <span class="material-icons" style="font-size:14px;">offline_pin</span>
+              Offline
+            </div>
+          </div>
+          <div class="app-actions">
+            <button class="fav-btn" id="favBtn" onclick="toggleFavorite()">
+              <span class="material-icons">favorite_border</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <a href="https://uploady.io/vo6astoo57bx/app-release_4.apk" target="_blank" class="download-btn">
+        <span class="material-icons">download</span>
+        Install APK
+      </a>
+
+      <div class="divider"></div>
+
+      <div class="section-title">Screenshots</div>
+      <div class="screenshots">
+        <img src="image_022444.jpeg" alt="Menu">
+        <img src="image_64450e.jpeg" alt="Gameplay">
+      </div>
+
+      <div class="section-title">About this game</div>
+      <div class="description">
+        <p>TWO SOULS ENTER. ONE LEAVES. Choose how you wish to play.</p>
+        <p>Cursed Checkers is a dark twist on the classic board game. Challenge yourself or play with friends.</p>
+        <ul style="padding-left: 18px; margin: 12px 0;">
+          <li><strong>VS THE VOID:</strong> Battle against AI opponent</li>
+          <li><strong>PASS & PLAY:</strong> Local multiplayer on one device</li>
+          <li>No internet required</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
+    let currentUser = null;
+
+    function openDrawer() {
+      document.getElementById('drawer').classList.add('active');
+      document.getElementById('drawerOverlay').classList.add('active');
+    }
+    function closeDrawer() {
+      document.getElementById('drawer').classList.remove('active');
+      document.getElementById('drawerOverlay').classList.remove('active');
+    }
+    function showDetail() {
+      document.getElementById('homePage').classList.add('hidden');
+      document.getElementById('detailPage').classList.add('active');
+      updateFavButton();
+      window.scrollTo(0, 0);
+    }
+    function showHome() {
+      document.getElementById('homePage').classList.remove('hidden');
+      document.getElementById('detailPage').classList.remove('active');
+      document.getElementById('favorites').classList.remove('active');
+      window.scrollTo(0, 0);
+    }
+    function showFavorites() {
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      document.getElementById('favorites').classList.add('active');
+      renderFavorites();
+    }
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(tabId).classList.add('active');
+    }
+    function toggleFavorite() {
+      const appId = 'cursedcheckers';
+      const idx = favorites.indexOf(appId);
+      if (idx > -1) {
+        favorites.splice(idx, 1);
+      } else {
+        favorites.push(appId);
+      }
+      localStorage.setItem('favorites', JSON.stringify(favorites));
+      updateFavButton();
+      updateFavCount();
+    }
+    function updateFavButton() {
+      const btn = document.getElementById('favBtn');
+      const icon = btn.querySelector('.material-icons');
+      if (favorites.includes('cursedcheckers')) {
+        btn.classList.add('active');
+        icon.textContent = 'favorite';
+      } else {
+        btn.classList.remove('active');
+        icon.textContent = 'favorite_border';
+      }
+    }
+    function updateFavCount() {
+      const count = favorites.length;
+      const badge = document.getElementById('favCount');
+      badge.textContent = count;
+      badge.style.display = count > 0 ? 'inline-block' : 'none';
+    }
+    function renderFavorites() {
+      const list = document.getElementById('favList');
+      const empty = document.getElementById('emptyFavs');
+      list.innerHTML = '';
+      if (favorites.includes('cursedcheckers')) {
+        list.innerHTML = `
+          <div class="app-card-small" onclick="showDetail()">
+            <img src="image_022444.jpeg" alt="Cursed Checkers" class="app-card-logo">
+            <div class="app-card-name">Cursed Checkers</div>
+            <div class="app-card-size">6.2 MB</div>
+          </div>
+        `;
+        empty.style.display = 'none';
+      } else {
+        empty.style.display = 'block';
+      }
+    }
+    function signIn() {
+      currentUser = {name: 'User', email: 'user@example.com'};
+      updateAccountUI();
+      closeDrawer();
+      showToast('Signed in');
+    }
+    function signUp() {
+      currentUser = {name: 'New User', email: 'newuser@example.com'};
+      updateAccountUI();
+      closeDrawer();
+      showToast('Account created');
+    }
+    function updateAccountUI() {
+      if (currentUser) {
+        document.getElementById('accountInfo').innerHTML = `
+          <div class="avatar">${currentUser.name[0]}</div>
+          <div class="account-text">
+            <div class="account-name">${currentUser.name}</div>
+            <div class="account-email">${currentUser.email}</div>
+          </div>
+        `;
+        document.getElementById('authButtons').innerHTML = `
+          <button class="auth-btn" onclick="signOut()">Sign out</button>
+        `;
+      }
+    }
+    function signOut() {
+      currentUser = null;
+      location.reload();
+    }
+    function showToast(msg) {
+      alert(msg);
+    }
+
+    updateFavCount();
+  </script>
+</body>
+</html>
